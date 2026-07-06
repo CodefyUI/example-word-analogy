@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "positions": {
+    "start-1": {
+      "x": -260,
+      "y": 40
+    },
+    "in_positive_a": {
+      "x": -20,
+      "y": -160
+    },
+    "in_negative": {
+      "x": -20,
+      "y": 0
+    },
+    "in_positive_b": {
+      "x": -20,
+      "y": 160
+    },
+    "wv_a": {
+      "x": 240,
+      "y": -160
+    },
+    "wv_b": {
+      "x": 240,
+      "y": 0
+    },
+    "wv_c": {
+      "x": 240,
+      "y": 160
+    },
+    "wv_vocab": {
+      "x": 240,
+      "y": 340
+    },
+    "sub_b": {
+      "x": 500,
+      "y": -80
+    },
+    "add_c": {
+      "x": 740,
+      "y": 0
+    },
+    "similarity": {
+      "x": 990,
+      "y": 120
+    },
+    "out_nearest": {
+      "x": 1250,
+      "y": 40
+    },
+    "out_similarity": {
+      "x": 1250,
+      "y": 200
+    }
+  },
+  "notes": {},
+  "segmentGroups": []
+}

@@ -1,0 +1,280 @@
+{
+  "format_version": 1,
+  "name": "word-analogy",
+  "description": "Answer word analogies offline, then publish it as an HTTP API. Computes positive_a - negative + positive_b over the offline demo-16d word vectors and finds the nearest word via CosineSimilarity. POST {\"inputs\": {\"positive_a\": \"king\", \"negative\": \"man\", \"positive_b\": \"woman\"}} to get \"queen\" back as the nearest word.",
+  "nodes": [
+    {
+      "id": "start-1",
+      "type": "Start",
+      "data": {
+        "params": {}
+      }
+    },
+    {
+      "id": "in_positive_a",
+      "type": "GraphInput",
+      "data": {
+        "params": {
+          "name": "positive_a",
+          "type": "string",
+          "required": false,
+          "default": "king",
+          "description": "Word A of the analogy A - B + C (e.g. king)."
+        }
+      }
+    },
+    {
+      "id": "in_negative",
+      "type": "GraphInput",
+      "data": {
+        "params": {
+          "name": "negative",
+          "type": "string",
+          "required": false,
+          "default": "man",
+          "description": "Word B, subtracted from A (e.g. man)."
+        }
+      }
+    },
+    {
+      "id": "in_positive_b",
+      "type": "GraphInput",
+      "data": {
+        "params": {
+          "name": "positive_b",
+          "type": "string",
+          "required": false,
+          "default": "woman",
+          "description": "Word C, added to A - B (e.g. woman)."
+        }
+      }
+    },
+    {
+      "id": "wv_a",
+      "type": "WordVector",
+      "data": {
+        "params": {
+          "backend": "demo-16d",
+          "words": "king",
+          "normalize": false,
+          "keep_oov": false
+        }
+      }
+    },
+    {
+      "id": "wv_b",
+      "type": "WordVector",
+      "data": {
+        "params": {
+          "backend": "demo-16d",
+          "words": "man",
+          "normalize": false,
+          "keep_oov": false
+        }
+      }
+    },
+    {
+      "id": "wv_c",
+      "type": "WordVector",
+      "data": {
+        "params": {
+          "backend": "demo-16d",
+          "words": "woman",
+          "normalize": false,
+          "keep_oov": false
+        }
+      }
+    },
+    {
+      "id": "wv_vocab",
+      "type": "WordVector",
+      "data": {
+        "params": {
+          "backend": "demo-16d",
+          "words": "angel ant apple bee bird boat boy bread brother bus butterfly car cat cheese dog dolphin dream duchess duke eagle father fish fly girl god goddess horse imagine jump king kitten lion man mother owl pizza plane prince princess puppy queen rabbit rain remember run shark ship sister snow sparrow sun swim think tiger truck walk whale wind woman",
+          "normalize": false,
+          "keep_oov": false
+        }
+      }
+    },
+    {
+      "id": "sub_b",
+      "type": "Add",
+      "data": {
+        "params": {
+          "alpha": -1.0
+        }
+      }
+    },
+    {
+      "id": "add_c",
+      "type": "Add",
+      "data": {
+        "params": {
+          "alpha": 1.0
+        }
+      }
+    },
+    {
+      "id": "similarity",
+      "type": "CosineSimilarity",
+      "data": {
+        "params": {
+          "top_k": 5,
+          "exclude_self_words": "king,man,woman"
+        }
+      }
+    },
+    {
+      "id": "out_nearest",
+      "type": "GraphOutput",
+      "data": {
+        "params": {
+          "name": "nearest",
+          "description": "Top-k nearest vocabulary words to A - B + C, best first (one list per query)."
+        }
+      }
+    },
+    {
+      "id": "out_similarity",
+      "type": "GraphOutput",
+      "data": {
+        "params": {
+          "name": "similarity",
+          "description": "Cosine similarity of the analogy vector to every vocabulary word, aligned with the alphabetical demo-16d vocabulary."
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "trig_a",
+      "source": "start-1",
+      "target": "in_positive_a",
+      "sourceHandle": "trigger",
+      "targetHandle": "",
+      "type": "trigger"
+    },
+    {
+      "id": "trig_b",
+      "source": "start-1",
+      "target": "in_negative",
+      "sourceHandle": "trigger",
+      "targetHandle": "",
+      "type": "trigger"
+    },
+    {
+      "id": "trig_c",
+      "source": "start-1",
+      "target": "in_positive_b",
+      "sourceHandle": "trigger",
+      "targetHandle": "",
+      "type": "trigger"
+    },
+    {
+      "id": "trig_vocab",
+      "source": "start-1",
+      "target": "wv_vocab",
+      "sourceHandle": "trigger",
+      "targetHandle": "",
+      "type": "trigger"
+    },
+    {
+      "id": "e_in_a",
+      "source": "in_positive_a",
+      "target": "wv_a",
+      "sourceHandle": "value",
+      "targetHandle": "tokens",
+      "type": "data"
+    },
+    {
+      "id": "e_in_b",
+      "source": "in_negative",
+      "target": "wv_b",
+      "sourceHandle": "value",
+      "targetHandle": "tokens",
+      "type": "data"
+    },
+    {
+      "id": "e_in_c",
+      "source": "in_positive_b",
+      "target": "wv_c",
+      "sourceHandle": "value",
+      "targetHandle": "tokens",
+      "type": "data"
+    },
+    {
+      "id": "e_sub_a",
+      "source": "wv_a",
+      "target": "sub_b",
+      "sourceHandle": "embeddings",
+      "targetHandle": "tensor_a",
+      "type": "data"
+    },
+    {
+      "id": "e_sub_b",
+      "source": "wv_b",
+      "target": "sub_b",
+      "sourceHandle": "embeddings",
+      "targetHandle": "tensor_b",
+      "type": "data"
+    },
+    {
+      "id": "e_add_a",
+      "source": "sub_b",
+      "target": "add_c",
+      "sourceHandle": "tensor",
+      "targetHandle": "tensor_a",
+      "type": "data"
+    },
+    {
+      "id": "e_add_c",
+      "source": "wv_c",
+      "target": "add_c",
+      "sourceHandle": "embeddings",
+      "targetHandle": "tensor_b",
+      "type": "data"
+    },
+    {
+      "id": "e_queries",
+      "source": "add_c",
+      "target": "similarity",
+      "sourceHandle": "tensor",
+      "targetHandle": "queries",
+      "type": "data"
+    },
+    {
+      "id": "e_keys",
+      "source": "wv_vocab",
+      "target": "similarity",
+      "sourceHandle": "embeddings",
+      "targetHandle": "keys",
+      "type": "data"
+    },
+    {
+      "id": "e_key_labels",
+      "source": "wv_vocab",
+      "target": "similarity",
+      "sourceHandle": "labels",
+      "targetHandle": "key_labels",
+      "type": "data"
+    },
+    {
+      "id": "e_out_nearest",
+      "source": "similarity",
+      "target": "out_nearest",
+      "sourceHandle": "top_k_labels",
+      "targetHandle": "value",
+      "type": "data"
+    },
+    {
+      "id": "e_out_similarity",
+      "source": "similarity",
+      "target": "out_similarity",
+      "sourceHandle": "similarity",
+      "targetHandle": "value",
+      "type": "data"
+    }
+  ],
+  "presets": []
+}
